@@ -48,7 +48,10 @@ def warnings(net: LocalNet) -> list[str]:
             "Switch the VM's network adapter to Bridged to see the home network."
         )
     if ipaddress.IPv4Network(net.subnet).num_addresses > 1024:
-        found.append(f"Subnet {net.subnet} is large; set NETMON_SUBNET to the home range to keep sweeps fast.")
+        found.append(
+            f"Subnet {net.subnet} is large. To keep sweeps fast, set the home range as the subnet option "
+            "in the Home Assistant app's Configuration tab, or as NETMON_SUBNET elsewhere."
+        )
     return found
 
 

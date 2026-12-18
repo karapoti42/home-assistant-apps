@@ -78,7 +78,7 @@ class Scanner:
         if others_without_mac and len(others_without_mac) == len(hosts) - 1:
             self.problems["privileges"] = (
                 "nmap is not getting MAC addresses, so Devices cannot be identified. "
-                "It needs CAP_NET_RAW and CAP_NET_ADMIN: run the Scanner through its systemd service."
+                "It needs CAP_NET_RAW and CAP_NET_ADMIN: run the Scanner as its Home Assistant app or systemd service."
             )
         else:
             self.problems.pop("privileges", None)

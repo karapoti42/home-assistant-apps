@@ -125,7 +125,7 @@ async def _run(nmap: str, args: list[str], timeout: float) -> str:
         message = err.decode(errors="replace").strip().splitlines()
         hint = ""
         if any("root" in line or "Operation not permitted" in line for line in message):
-            hint = " (nmap needs CAP_NET_RAW and CAP_NET_ADMIN: run the Scanner through its systemd service)"
+            hint = " (nmap needs CAP_NET_RAW and CAP_NET_ADMIN: run the Scanner as its Home Assistant app or systemd service)"
         raise ScanError(f"nmap failed: {message[-1] if message else proc.returncode}{hint}")
     return out.decode(errors="replace")
 

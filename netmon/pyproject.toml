@@ -1,6 +1,6 @@
 [project]
 name = "netmon"
-version = "0.1.0"
+version = "0.1.1"
 description = "Home Network Monitor: discovers Devices on the LAN and shows them on one page"
 requires-python = ">=3.12"
 dependencies = [
