@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Network</title>
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Home Network</h1>
+    <p id="summary" class="muted">Loading…</p>
+  </header>
+
+  <div id="problems" role="alert"></div>
+  <main id="groups"></main>
+  <p id="empty" class="muted" hidden>No Devices found yet.</p>
+
+  <dialog id="panel">
+    <form method="dialog" class="close-row"><button aria-label="Close">✕</button></form>
+    <div id="panel-head"></div>
+
+    <section class="presence" aria-labelledby="presence-title">
+      <div class="presence-head">
+        <h3 id="presence-title">Presence</h3>
+        <div class="day-nav">
+          <button type="button" id="day-prev" aria-label="Previous day">‹</button>
+          <span id="day-label"></span>
+          <button type="button" id="day-next" aria-label="Next day">›</button>
+        </div>
+      </div>
+      <div id="presence-chart" class="presence-chart"></div>
+      <div id="presence-axis" class="presence-axis" aria-hidden="true"></div>
+      <p id="presence-total" class="presence-total"></p>
+      <p id="presence-periods" class="muted presence-periods"></p>
+    </section>
+
+    <form id="edit" class="edit">
+      <label>Nickname <input name="nickname" maxlength="64" placeholder="Detected name"></label>
+      <label>Device Type <select name="type"></select></label>
+      <button type="submit">Save</button>
+    </form>
+
+    <div id="panel-body"></div>
+    <button id="forget" class="danger" type="button">Forget this Device</button>
+  </dialog>
+
+  <script src="static/app.js"></script>
+</body>
+</html>

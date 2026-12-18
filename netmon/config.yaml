@@ -1,0 +1,25 @@
+name: Home Network Monitor
+version: "0.1.0"
+slug: netmon
+description: Shows every Device on your home network, with its Status and details
+arch:
+  - amd64
+  - aarch64
+# The base image has its own init, which must be PID 1.
+init: false
+# The Scanner must be on the LAN itself, with raw sockets for ARP sweeps and OS detection.
+host_network: true
+privileged:
+  - NET_ADMIN
+  - NET_RAW
+ingress: true
+# 0: Home Assistant picks a free port, since the app shares the host's ports.
+ingress_port: 0
+panel_icon: mdi:radar
+panel_title: Network
+# Read once, to import a database from an earlier install.
+map:
+  - type: share
+    read_only: true
+schema:
+  subnet: "match(^[0-9.]+/[0-9]+$)?"
