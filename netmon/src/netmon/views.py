@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import ipaddress
+import time
 from dataclasses import dataclass
 
 from .classify import infer_type, type_from_name
@@ -67,6 +71,22 @@ def device_view(rec: DeviceRecord, ctx: Context) -> dict:
         "details": ranked_details(details),
         "services": [{"port": s.port, "proto": s.proto, "name": s.name} for s in rec.services],
     }
+
+
+def devices_csv(views: list[dict]) -> str:
+    """Every Device as a spreadsheet row, in IP address order."""
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["Name", "IP address", "Device Type", "Status", "Last seen (UTC)"])
+    for d in sorted(views, key=lambda d: ipaddress.ip_address(d["ip"])):
+        last_seen = time.strftime("%Y-%m-%d %H:%M", time.gmtime(d["last_seen"]))
+        writer.writerow([_plain_text(d["name"]), d["ip"], d["type"], d["status"], last_seen])
+    return out.getvalue()
+
+
+def _plain_text(value: str) -> str:
+    """Devices announce their own names, so stop a spreadsheet from running one as a formula."""
+    return f"'{value}" if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
 
 
 def all_details(rec: DeviceRecord, ctx: Context) -> list[Detail]:

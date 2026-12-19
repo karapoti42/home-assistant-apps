@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -17,7 +17,7 @@ from .config import Config
 from .model import DEVICE_TYPES, SLOT_SECONDS
 from .scanner import Scanner
 from .store import Store
-from .views import Context, device_view, merge_same_device
+from .views import Context, device_view, devices_csv, merge_same_device
 
 STATIC = Path(__file__).parent / "static"
 # Changes whenever the page's files change, so open pages can tell they are out of date and reload.
@@ -50,6 +50,19 @@ def create_app(cfg: Config, store: Store, scanner: Scanner | None = None) -> Fas
                 return rec.macs
         raise HTTPException(404, "no such Device")
 
+    def scanner_status() -> dict:
+        return scanner.status() if scanner else {"problems": []}
+
+    def device_views(status: dict) -> list[dict]:
+        ctx = Context(
+            now=time.time(),
+            offline_after=cfg.offline_after,
+            new_for=cfg.new_for,
+            gateway=status.get("gateway"),
+            scanner_mac=scanner.net.mac if scanner and scanner.net else None,
+        )
+        return [device_view(rec, ctx) for rec in merge_same_device(store.all())]
+
     @app.middleware("http")
     async def revalidate_page(request, call_next):
         # The page stays open for days; make browsers check for new versions instead of reusing stale copies.
@@ -77,20 +90,23 @@ def create_app(cfg: Config, store: Store, scanner: Scanner | None = None) -> Fas
 
     @app.get("/api/devices")
     def list_devices() -> dict:
-        status = scanner.status() if scanner else {"problems": []}
-        ctx = Context(
-            now=time.time(),
-            offline_after=cfg.offline_after,
-            new_for=cfg.new_for,
-            gateway=status.get("gateway"),
-            scanner_mac=scanner.net.mac if scanner and scanner.net else None,
-        )
+        status = scanner_status()
         return {
             "page_version": PAGE_VERSION,
             "scanner": status,
             "device_types": DEVICE_TYPES,
-            "devices": [device_view(rec, ctx) for rec in merge_same_device(store.all())],
+            "devices": device_views(status),
         }
+
+    @app.get("/api/devices.csv")
+    def export_devices() -> Response:
+        filename = f"home-network-devices-{time.strftime('%Y-%m-%d')}.csv"
+        return Response(
+            # The byte order mark makes Excel read accented names correctly.
+            devices_csv(device_views(scanner_status())).encode("utf-8-sig"),
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"},
+        )
 
     @app.patch("/api/devices/{mac}")
     def edit_device(mac: str, edit: DeviceEdit) -> dict:
