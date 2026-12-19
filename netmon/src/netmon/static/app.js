@@ -85,6 +85,13 @@ function compareDevices(a, b) {
   return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
 }
 
+// Devices whose IP address contains the search text. A complete address finds only that Device,
+// so 192.168.1.1 doesn't also bring up 192.168.1.10.
+function searchByIp(devices, text) {
+  const exact = devices.filter((d) => d.ip === text);
+  return exact.length ? exact : devices.filter((d) => d.ip.includes(text));
+}
+
 function render() {
   const { devices, device_types: types, scanner } = data;
 
@@ -97,16 +104,21 @@ function render() {
   if (loadFailed) problems.unshift("Cannot reach the Scanner; showing the last data received.");
   document.getElementById("problems").replaceChildren(...problems.map((p) => el("p", {}, p)));
 
+  const search = document.getElementById("search").value.trim();
+  const shown = searchByIp(devices, search);
+
   // Each Device Type group starts on its own row: a label in the first column, its tiles to the right.
   const groups = types
-    .map((type) => [type, devices.filter((d) => d.type === type).sort(compareDevices)])
+    .map((type) => [type, shown.filter((d) => d.type === type).sort(compareDevices)])
     .filter(([, list]) => list.length);
   document.getElementById("groups").replaceChildren(
     ...groups.flatMap(([type, list]) => [
       el("div", { class: "group-label" }, el("span", {}, type), el("span", { class: "count" }, String(list.length))),
       ...list.map(tile),
     ]));
-  document.getElementById("empty").hidden = devices.length > 0;
+  const empty = document.getElementById("empty");
+  empty.hidden = shown.length > 0;
+  empty.textContent = devices.length ? `No Device has an IP address matching “${search}”.` : "No Devices found yet.";
 
   fit();
   if (openMac) renderPanel();
@@ -417,6 +429,8 @@ function changeDay(n) {
 
 document.getElementById("day-prev").addEventListener("click", () => changeDay(-1));
 document.getElementById("day-next").addEventListener("click", () => changeDay(1));
+
+document.getElementById("search").addEventListener("input", render);
 
 async function load() {
   try {
