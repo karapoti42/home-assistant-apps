@@ -122,12 +122,18 @@ h1 { margin: 0; font-size: 20px; }
 
 .tile-text { min-width: 0; flex: 1; line-height: 1.25; }
 .tile-text > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile .name { font-size: clamp(11px, calc(var(--h) * .18), 17px); }
+.title { display: flex; gap: 6px; align-items: center; }
+.title .pill { flex: none; padding: 0 6px; font-size: clamp(9px, calc(var(--h) * .13), 12px); }
+.tile .name { overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, calc(var(--h) * .18), 17px); }
 .desc { color: var(--muted); font-size: clamp(10px, calc(var(--h) * .14), 13px); }
 .meta { display: flex; gap: 6px; align-items: center; margin-top: calc(var(--h) * .04); font-size: clamp(9px, calc(var(--h) * .13), 12px); }
 .ip { font-family: ui-monospace, monospace; color: var(--muted); }
+/* One line high: when "2 h ago" doesn't fit beside the IP address, it wraps out of sight. */
+.tile .meta { flex-wrap: wrap; height: 1.25em; }
 #groups.compact .desc { display: none; }
-#groups.tiny .meta .ip, #groups.tiny .meta .muted { display: none; }
+#groups.tiny .meta .muted { display: none; }
+#groups.tiny .tile { gap: 4px; padding: 0 5px; }
+#groups.tiny .icon { width: 22px; height: 22px; }
 
 #panel-head .icon { width: 48px; height: 48px; }
 .name { font-weight: 600; overflow-wrap: anywhere; }
