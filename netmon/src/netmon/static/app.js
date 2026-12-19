@@ -59,23 +59,20 @@ function ago(ts) {
   return `${Math.floor(s / 86400)} d ago`;
 }
 
-function statusPills(d) {
-  return [
-    el("span", { class: `pill ${d.status.toLowerCase()}` }, d.status),
-    d.new && el("span", { class: "pill new" }, "New"),
-  ];
+function newPill(d) {
+  return d.new && el("span", { class: "pill new" }, "New");
 }
 
+// The tile's colours show its Status (see .tile.offline), which leaves room for the IP address.
 function tile(d) {
   return el("button",
     { class: `tile ${d.status.toLowerCase()}`, type: "button", onclick: () => openPanel(d.mac),
       title: `${d.name} — ${d.type}, ${d.status}` },
     icon(d.type),
     el("span", { class: "tile-text" },
-      el("div", { class: "name" }, d.name),
+      el("div", { class: "title" }, el("span", { class: "name" }, d.name), newPill(d)),
       el("div", { class: "desc" }, d.is_scanner ? "This Scanner" : (d.description || d.type)),
       el("div", { class: "meta" },
-        statusPills(d),
         el("span", { class: "ip" }, d.ip),
         d.status === "Offline" && el("span", { class: "muted" }, ago(d.last_seen)))));
 }
@@ -223,7 +220,8 @@ function renderPanel() {
     icon(d.type),
     el("div", {},
       el("div", { class: "name" }, d.name),
-      el("div", { class: "meta" }, statusPills(d), el("span", { class: "ip" }, d.ip))));
+      el("div", { class: "meta" },
+        el("span", { class: `pill ${d.status.toLowerCase()}` }, d.status), newPill(d), el("span", { class: "ip" }, d.ip))));
 
   const rows = d.details.map((x) => el("tr", { class: x.best ? "" : "alt" },
     el("th", {}, x.best ? (DETAIL_LABELS[x.key] || x.key) : ""),
