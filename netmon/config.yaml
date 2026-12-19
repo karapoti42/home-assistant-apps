@@ -1,5 +1,5 @@
 name: Home Network Monitor
-version: "0.1.1"
+version: "0.1.2"
 slug: netmon
 description: Shows every Device on your home network, with its Status and details
 arch:
