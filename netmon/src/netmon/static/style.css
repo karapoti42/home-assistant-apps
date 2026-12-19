@@ -49,6 +49,8 @@ body {
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
 h1 { margin: 0; font-size: 20px; }
 .muted { color: var(--muted); margin: 0; }
+#older { padding: 0; background: none; border: 0; color: var(--new); }
+#older:hover { text-decoration: underline; }
 #search { margin-left: auto; width: 200px; padding: 4px 10px; background: var(--surface); }
 #export {
   padding: 4px 12px;
@@ -235,7 +237,7 @@ h3 { font-size: 14px; margin: 18px 0 6px; }
 #groups.phone .tile { height: var(--h); }
 
 @media (max-width: 600px) {
-  #summary { width: 100%; }
+  #summary, #older { width: 100%; text-align: left; }
   #search { flex: 1; width: auto; min-width: 0; margin: 0; font-size: 16px; } /* iOS zooms the page into inputs smaller than 16px */
   dialog {
     width: 100vw;

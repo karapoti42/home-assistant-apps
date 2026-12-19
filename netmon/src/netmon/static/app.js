@@ -1,6 +1,7 @@
 "use strict";
 
 const REFRESH_MS = 10_000;
+const OLDER_AFTER_S = 7 * 86400; // Devices not seen for this long are hidden until asked for
 
 // Line icons for each Device Type (24x24, drawn with currentColor).
 const ICONS = {
@@ -29,6 +30,7 @@ const SOURCE_LABELS = {
 let data = { devices: [], device_types: [], scanner: { problems: [] } };
 let openMac = null;
 let loadFailed = false;
+let showOlder = false;
 let pageVersion = null;
 
 function el(tag, attrs = {}, ...children) {
@@ -102,7 +104,12 @@ function render() {
   document.getElementById("problems").replaceChildren(...problems.map((p) => el("p", {}, p)));
 
   const search = document.getElementById("search").value.trim();
-  const shown = searchByIp(devices, search);
+  const older = devices.filter((d) => Date.now() / 1000 - d.last_seen > OLDER_AFTER_S);
+  const toggle = document.getElementById("older");
+  toggle.hidden = !older.length || search !== ""; // a search looks through every Device
+  toggle.textContent = `${showOlder ? "Hide" : "Show"} ${older.length} older ${older.length === 1 ? "Device" : "Devices"}`;
+  const shown = search ? searchByIp(devices, search)
+    : showOlder ? devices : devices.filter((d) => !older.includes(d));
 
   // Each Device Type group starts on its own row: a label in the first column, its tiles to the right.
   const groups = types
@@ -115,7 +122,8 @@ function render() {
     ]));
   const empty = document.getElementById("empty");
   empty.hidden = shown.length > 0;
-  empty.textContent = devices.length ? `No Device has an IP address matching “${search}”.` : "No Devices found yet.";
+  empty.textContent = !devices.length ? "No Devices found yet."
+    : search ? `No Device has an IP address matching “${search}”.` : "No Device has been seen in the last 7 days.";
 
   fit();
   if (openMac) renderPanel();
@@ -429,6 +437,7 @@ document.getElementById("day-prev").addEventListener("click", () => changeDay(-1
 document.getElementById("day-next").addEventListener("click", () => changeDay(1));
 
 document.getElementById("search").addEventListener("input", render);
+document.getElementById("older").addEventListener("click", () => { showOlder = !showOlder; render(); });
 
 async function load() {
   try {
